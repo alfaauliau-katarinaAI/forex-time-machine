@@ -1,0 +1,32 @@
+name: Active Time Machine M5 paper test
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - active_v4.py
+      - test_active_v4.py
+      - .github/workflows/active-v4.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: active-v4-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  active-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest -v
+      - run: python active_v4.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: time-machine-active-v4
+          path: reports/active-v4.json
+          if-no-files-found: warn
+          retention-days: 14

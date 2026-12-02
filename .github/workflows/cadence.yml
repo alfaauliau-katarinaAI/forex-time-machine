@@ -1,0 +1,29 @@
+name: Time Machine M1 M3 M5 comparison
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - compare_cadence.py
+      - .github/workflows/cadence.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cadence-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest -v
+      - run: python compare_cadence.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: time-machine-cadence-report
+          path: reports/cadence.json
+          retention-days: 14

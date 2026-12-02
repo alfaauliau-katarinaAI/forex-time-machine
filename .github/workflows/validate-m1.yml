@@ -1,0 +1,30 @@
+name: Time Machine M1 separate validation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - validate_m1.py
+      - compare_cadence.py
+      - .github/workflows/validate-m1.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: validate-m1-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest -v
+      - run: python validate_m1.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: time-machine-m1-validation
+          path: reports/m1-validation.json
+          retention-days: 14
