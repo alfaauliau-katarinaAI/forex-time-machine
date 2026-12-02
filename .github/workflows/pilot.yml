@@ -1,0 +1,30 @@
+name: Independent XAUUSD pilot
+on:
+  push:
+    paths:
+      - pilot.py
+      - time_machine.py
+      - .github/workflows/pilot.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: xauusd-pilot
+  cancel-in-progress: true
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest -v
+      - run: python pilot.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xauusd-pilot-report
+          path: reports/pilot.json
+          if-no-files-found: error
+          retention-days: 7
