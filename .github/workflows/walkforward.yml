@@ -1,0 +1,32 @@
+name: Market-state walk-forward
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - walkforward.py
+      - test_walkforward.py
+      - .github/workflows/walkforward.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: walkforward-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest -v
+      - run: python walkforward.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: xauusd-walkforward-report
+          path: reports/walkforward.json
+          if-no-files-found: warn
+          retention-days: 14
