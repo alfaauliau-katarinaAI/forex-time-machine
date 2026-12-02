@@ -1,0 +1,33 @@
+name: Time Machine 300 USC paper test
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - short_v3.py
+      - walkforward.py
+      - time_machine.py
+      - .github/workflows/short-v3.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: short-v3-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  paper-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest -v
+      - run: python short_v3.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: time-machine-300usc-paper
+          path: reports/short-v3.json
+          if-no-files-found: warn
+          retention-days: 14
