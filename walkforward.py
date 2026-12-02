@@ -88,11 +88,11 @@ def summarize(samples, actual, seed):
             "brier":sum((p[k]-int(k==actual))**2 for k in OUTCOMES)}
 
 
-def load_week(week):
-    name=f"XAUUSD_2026_w{week:02d}.csv.gz"
+def load_week(week, year=2026, source=SOURCE, first=FIRST, last=LAST):
+    name=f"XAUUSD_{year}_w{week:02d}.csv.gz"
     for attempt in range(3):
         try:
-            with urlopen(Request(SOURCE+name,headers={"User-Agent":"ForexTimeMachine/2.0"}),timeout=90) as response:
+            with urlopen(Request(source+name,headers={"User-Agent":"ForexTimeMachine/2.0"}),timeout=90) as response:
                 blob=response.read(60_000_001)
             if not blob or len(blob)>60_000_000:
                 raise ValueError("bad archive size")
@@ -117,7 +117,7 @@ def load_week(week):
             ts,ask,bid,_,_=line.decode("ascii").strip().split(",")
             dt=datetime.fromisoformat(ts).replace(tzinfo=UTC)
             d=dt.date()
-            if not FIRST<=d<=LAST or d.weekday()>=5 or (dt.hour==10 and dt.microsecond): continue
+            if not first<=d<=last or d.weekday()>=5 or (dt.hour==10 and dt.microsecond): continue
             b,a=float(bid),float(ask)
             if not (math.isfinite(b) and math.isfinite(a) and 0<b<=a):
                 raise ValueError("invalid bid ask")
