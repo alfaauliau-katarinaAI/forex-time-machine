@@ -5,6 +5,7 @@ import bisect
 import csv
 import hashlib
 import io
+import itertools
 import json
 import math
 import random
@@ -99,7 +100,7 @@ def outcome(entry, path, side, stop, target, slip=0.0, commission=0.0):
     fill = entry.ask + slip if sign == 1 else entry.bid - slip
     sl = fill - sign * stop
     tp = fill + sign * target
-    for q in path:
+    for q in itertools.chain((entry,), path):
         executable = q.bid if sign == 1 else q.ask
         if sign * (executable - sl) <= 0:
             # Stop fills at executable quote, including gap and slippage.
@@ -149,7 +150,8 @@ def forecast(history, at, side, stop, target, *, seconds=3600, gap=60,
             "stop_distance": stop, "target_distance": target, "horizon_seconds": seconds,
             "max_quote_gap_seconds": gap, "lookback_days": lookback,
             "slippage_per_fill": slip, "commission_roundtrip_price_units": commission,
-            "historical_windows": len(samples), "replays": replays, "seed": seed,
+            "historical_windows": len(samples), "excluded_calendar_days": lookback - len(samples),
+            "replays": replays, "seed": seed,
             "empirical": summary(samples), "bootstrap": summary(draws),
             "warning": "Repeated draws are not independent evidence; estimates are not guarantees."}
 
