@@ -5,11 +5,17 @@ on:
       - pilot.py
       - time_machine.py
       - .github/workflows/pilot.yml
+  pull_request:
+    branches: [main]
+    paths:
+      - pilot.py
+      - time_machine.py
+      - .github/workflows/pilot.yml
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: xauusd-pilot
+  group: xauusd-pilot-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   pilot:
